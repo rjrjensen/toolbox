@@ -133,3 +133,10 @@ If you're normal and might have a static IP for the device and you set it to som
 ```sh
 arp -a | grep "192.168.0.100" | awk '{print $4}' | xargs wakeonlan
 ```
+
+# Dictation
+
+After watching a [video from Nick Chapsas](https://www.youtube.com/watch?v=lp9jwmBNMvA), I'm going to start using TypeWhisper on my Macbook to perform local voice-to-text translation and get better at controlling my workflow with my voice.
+
+## TypeWhisper
+https://www.typewhisper.com/en/
