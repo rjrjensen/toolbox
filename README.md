@@ -1,142 +1,89 @@
 # toolbox
-A command list (or maybe one file to run) that installs all common tools used in my regular developer workflow
 
+Personal developer environment setup for macOS (primary) and Windows.
 
-# Package Manager
+## Quick start — new Mac
 
-## Windows
-
-#### Install
-```pwsh
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
-```
-
-## macOS
-
-#### Install
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+git clone https://github.com/rjrjensen/toolbox.git ~/toolbox
+chmod +x ~/toolbox/macos/bootstrap.sh ~/toolbox/macos/*.sh ~/toolbox/dotfiles/install.sh
+~/toolbox/macos/bootstrap.sh
 ```
 
-# Containerization
-Since Docker Desktop is a paid service now, there are currently two proven paths that can be taken to work with containers for free: Podman or Colima
+Then follow **[docs/new-machine-checklist.md](docs/new-machine-checklist.md)** for the manual steps.
 
-## macOS
+---
 
-### Colima
-```sh
-#!/bin/bash
+## Repo structure
 
-# Install colima runtime
-brew install colima
-# Install docker/docker compose utilities
-brew install docker docker-compose docker-credential-helper
-
-# Setup `docker compose`
-mkdir -p ~/.docker/cli-plugins
-ln -sfn $(brew --prefix)/opt/docker-compose/bin/docker-compose ~/.docker/cli-plugins/docker-compose
-
-colima start --cpu 4 --memory 8
-
-# Autostart colima at boot
-brew services start colima
+```
+toolbox/
+├── macos/                  # macOS install scripts
+│   ├── bootstrap.sh        # Run this on a new Mac
+│   ├── Brewfile            # All Homebrew packages and casks
+│   ├── shell.sh            # Oh My Zsh
+│   ├── node.sh             # nvm + Node LTS
+│   ├── containers.sh       # Colima + docker-compose
+│   └── dev.sh              # CDKTF and other npm-based CLIs
+│
+├── windows/                # Windows install scripts
+│   ├── bootstrap.ps1       # Run this on a new Windows machine (elevated)
+│   ├── chocolatey.ps1      # Chocolatey + core packages
+│   └── node.ps1            # nvm-windows + Node LTS
+│
+├── dotfiles/               # Shell config, symlinked into ~
+│   ├── install.sh          # Creates symlinks
+│   ├── .zshrc              # zsh config (Oh My Zsh, p10k, nvm)
+│   ├── .zshenv             # Environment variables
+│   ├── .p10k.zsh           # Powerlevel10k prompt config
+│   └── .gitconfig.example  # Git config template (copy → ~/.gitconfig)
+│
+├── config/
+│   ├── vscode/             # settings.json, keybindings.json, extensions list
+│   └── warp/               # Notes on Warp (settings sync via cloud)
+│
+├── powershell/
+│   ├── Microsoft.Powershell_profile.ps1
+│   └── modules/            # dotnet.ps1, git.ps1, utils.ps1
+│
+└── docs/                   # Guides for tools that can't be fully scripted
+    ├── iac.md              # Terraform + CDKTF
+    ├── remote-dev.md       # Wake-on-LAN
+    ├── dictation.md        # TypeWhisper
+    ├── gitbutler.md        # GitButler CLI + desktop app
+    └── new-machine-checklist.md
 ```
 
-# Cloud CLI
+## What gets installed
 
-## AWS
+### macOS (via Brewfile)
 
-### Windows
+| Category | Tools |
+|----------|
+| Shell | powerlevel10k, zsh-autosuggestions, zsh-syntax-highlighting |
+| Utilities | git, curl, wget, tree, jq, wakeonlan |
+| Cloud | awscli, gh, gitbutler, terraform |
+| Containers | colima, docker, docker-compose |
+| Apps | Warp, VS Code, Rider, IntelliJ IDEA, .NET SDK |
 
-#### Install
-```sh
-msiexec.exe /i https://awscli.amazonaws.com/AWSCLIV2.msi
-```
+### macOS (via scripts)
 
-### macOS
+| Tool | Script | Why not Brewfile |
+|------|--------|------------------|
+| Oh My Zsh | `shell.sh` | Official curl installer |
+| nvm + Node | `node.sh` | nvm recommends against Homebrew |
+| Colima config | `containers.sh` | Needs docker-compose symlink + service setup |
+| CDKTF CLI | `dev.sh` | npm global install |
 
-#### Install
-```sh
-curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg"
-sudo installer -pkg AWSCLIV2.pkg -target /
-```
+## Secrets
 
+This repo is public. Never commit credentials.
 
-# Node
+Files with secrets use `.example` equivalents committed here:
 
-## Windows
+| Example file | Real file | Contents |
+|---|---|---|
+| `dotfiles/.gitconfig.example` | `~/.gitconfig` | name, email |
 
-### nvm-windows
-
-#### Install
-```pwsh
-choco install nvm
-```
-
-#### Use
-```pwsh
-nvm install latest
-
-nvm install lts
-
-nvm use ##.#.#
-```
-
-
-# Infrastructure As Code
-
-## Terraform
-
-Terraform is my IaC tool of choice since it works with multiple programming languages and multiple cloud providers
-
-### Windows
-
-#### Install
-```pwsh
-choco install terraform
-```
-
-### macOS
-
-#### Install
-```sh
-brew tap hashicorp/tap
-
-brew install hashicorp/tap/terraform
-```
-
-## CDKTF
-
-To create Terraform configurations using multiple languages, an easier way is to use the Cloud Development Kit for Terraform, or CDKTF
-
-#### Install
-```pwsh
-npm install --global cdktf-cli@latest
-```
-
-# Remote Development
-
-### macOS
-
-Install wakeonlan
-```sh
-brew install wakeonlan
-```
-
-#### Wake a computer
-If you know the MAC address of your computer, you're weird and should take your talent to a casino or something.
-```sh
-wakeonlan AA:BB:CC:DD:EE:FF
-```
-
-If you're normal and might have a static IP for the device and you set it to something easy to remember, then use this command:
-```sh
-arp -a | grep "192.168.0.100" | awk '{print $4}' | xargs wakeonlan
-```
-
-# Dictation
-
-After watching a [video from Nick Chapsas](https://www.youtube.com/watch?v=lp9jwmBNMvA), I'm going to start using TypeWhisper on my Macbook to perform local voice-to-text translation and get better at controlling my workflow with my voice.
-
-## TypeWhisper
-https://www.typewhisper.com/en/
+For AWS keys, GitHub tokens, and anything else sensitive, use `~/.zshrc.local`
+(sourced by `.zshrc`, never committed) or your system keychain.
