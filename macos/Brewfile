@@ -1,0 +1,37 @@
+# Run `brew bundle` to install everything.
+# Run `brew bundle cleanup` to remove anything not listed here.
+
+# ── Taps ──────────────────────────────────────────────────────────────────────
+tap "hashicorp/tap"
+
+# ── Shell & Terminal ───────────────────────────────────────────────────────────
+brew "powerlevel10k"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+
+# ── Core Utilities ─────────────────────────────────────────────────────────────
+brew "git"
+brew "curl"
+brew "wget"
+brew "tree"
+brew "jq"
+brew "wakeonlan"
+
+# ── Cloud & DevOps ─────────────────────────────────────────────────────────────
+brew "awscli"
+brew "gh"
+brew "gitbutler"
+brew "hashicorp/tap/terraform"
+
+# ── Containers ─────────────────────────────────────────────────────────────────
+brew "colima"
+brew "docker"
+brew "docker-compose"
+brew "docker-credential-helper"
+
+# ── Apps (Casks) ───────────────────────────────────────────────────────────────
+cask "warp"
+cask "visual-studio-code"
+cask "rider"
+cask "intellij-idea"
+cask "dotnet-sdk"

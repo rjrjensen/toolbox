@@ -1,0 +1,23 @@
+# Copy this file to ~/.gitconfig and fill in your details.
+# Do NOT commit the filled-in version — it contains personal info.
+
+[user]
+	name = YOUR_NAME
+	email = YOUR_EMAIL@example.com
+
+[core]
+	editor = code --wait
+	# Normalize line endings to LF on commit (safe on macOS/Linux)
+	autocrlf = input
+
+[pull]
+	rebase = false
+
+[init]
+	defaultBranch = main
+
+[push]
+	autoSetupRemote = true
+
+[alias]
+	# Add aliases here as you learn them
